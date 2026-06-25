@@ -1,3 +1,27 @@
+# apple-ib-drv — Apple **T1** Touch Bar fork (Linux kernel **7.x**)
+
+> **This fork** makes the **Apple T1 ("iBridge") Touch Bar** work on **Linux kernel 7.x**
+> — tested on **MacBookPro14,3** (Ubuntu, kernels 7.0.0-14 and 7.0.0-22). It fixes the
+> module-load **hard-lock** (the unconditional `ASOC.SOCW(1)` ACPI power-on that freezes the
+> whole machine) plus four more bugs that left the T1 bar dark/broken on modern kernels.
+>
+> **👉 Full write-up — root cause, build, DKMS & persistence, recovery: [T1-KERNEL7-GUIDE.md](T1-KERNEL7-GUIDE.md)**
+>
+> **Quick start** (this branch already includes the fixes):
+> ```bash
+> sudo apt install -y build-essential linux-headers-$(uname -r) git
+> git clone -b t1-kernel7-port https://github.com/AJ-dev-i60/apple-ib-drv
+> cd apple-ib-drv && make
+> sudo insmod ./apple-ibridge.ko skip_acpi_power=1   # MUST pass skip_acpi_power=1
+> ```
+> Keep an external keyboard attached for first setup (the bar's Esc/F-keys start dead).
+> See the guide for the permanent DKMS install + recovery.
+>
+> Background: the T1 bar broke at kernel 6.3 ([t2linux/kernel#12](https://github.com/t2linux/kernel/issues/12)),
+> and in-tree drivers are T2-only. The original upstream README follows.
+
+---
+
 Work in progress driver for the touchbar and ambient-light-sensor on 2019 MacBook Pro's.
 
 Building and Installing:

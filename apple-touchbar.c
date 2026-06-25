@@ -287,6 +287,15 @@ static int appletb_set_tb_disp(struct appletb_device *tb_dev,
 	struct hid_report *report;
 	int rc;
 
+	/*
+	 * T1 has no separate display-control interface; the bar is driven
+	 * entirely by the mode-set (appletb_set_tb_mode), so display ops are
+	 * a no-op success here. This keeps the worker/idle paths from hitting
+	 * the NULL disp_field/disp_iface for T1.
+	 */
+	if (tb_dev->is_t1)
+		return 0;
+
 	if (!tb_dev->disp_iface.hdev)
 		return -ENOTCONN;
 
@@ -1071,7 +1080,8 @@ static bool appletb_test_and_mark_active(struct appletb_device *tb_dev)
 
 	spin_lock_irqsave(&tb_dev->tb_lock, flags);
 
-	if (tb_dev->mode_iface.hdev && tb_dev->disp_iface.hdev &&
+	if (tb_dev->mode_iface.hdev &&
+	    (tb_dev->is_t1 || tb_dev->disp_iface.hdev) &&
 	    !tb_dev->active) {
 		tb_dev->active = true;
 		activated = true;
@@ -1090,7 +1100,8 @@ static bool appletb_test_and_mark_inactive(struct appletb_device *tb_dev,
 
 	spin_lock_irqsave(&tb_dev->tb_lock, flags);
 
-	if (tb_dev->mode_iface.hdev && tb_dev->disp_iface.hdev &&
+	if (tb_dev->mode_iface.hdev &&
+	    (tb_dev->is_t1 || tb_dev->disp_iface.hdev) &&
 	    tb_dev->active &&
 	    (hdev == tb_dev->mode_iface.hdev ||
 	     hdev == tb_dev->disp_iface.hdev)) {
